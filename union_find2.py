@@ -1,29 +1,51 @@
 #!/usr/bin/env python3
-"""Union-Find (Disjoint Set) — path compression + union by rank."""
+"""Union-Find (disjoint set) with rank and path compression."""
 import sys
+
 class UnionFind:
-    def __init__(self, n): self.parent = list(range(n)); self.rank = [0]*n; self.count = n
+    def __init__(self):
+        self.parent = {}
+        self.rank = {}
+        self.sizes = {}
+        self.components = 0
+    def make_set(self, x):
+        if x not in self.parent:
+            self.parent[x] = x
+            self.rank[x] = 0
+            self.sizes[x] = 1
+            self.components += 1
     def find(self, x):
-        while self.parent[x] != x: self.parent[x] = self.parent[self.parent[x]]; x = self.parent[x]
-        return x
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
     def union(self, x, y):
         rx, ry = self.find(x), self.find(y)
         if rx == ry: return False
-        if self.rank[rx] < self.rank[ry]: rx, ry = ry, rx
+        if self.rank[rx] < self.rank[ry]:
+            rx, ry = ry, rx
         self.parent[ry] = rx
-        if self.rank[rx] == self.rank[ry]: self.rank[rx] += 1
-        self.count -= 1; return True
-    def connected(self, x, y): return self.find(x) == self.find(y)
-    def components(self):
-        groups = {}
-        for i in range(len(self.parent)): groups.setdefault(self.find(i), []).append(i)
-        return list(groups.values())
-def cli():
-    n = int(sys.argv[1]) if len(sys.argv)>1 else 10
-    uf = UnionFind(n)
-    import random; random.seed(42)
-    edges = [(random.randint(0,n-1), random.randint(0,n-1)) for _ in range(n)]
-    for u,v in edges: uf.union(u,v)
-    print(f"  Nodes: {n}, Components: {uf.count}")
-    for comp in uf.components(): print(f"    {comp}")
-if __name__ == "__main__": cli()
+        self.sizes[rx] += self.sizes[ry]
+        if self.rank[rx] == self.rank[ry]:
+            self.rank[rx] += 1
+        self.components -= 1
+        return True
+    def connected(self, x, y):
+        return self.find(x) == self.find(y)
+    def size(self, x):
+        return self.sizes[self.find(x)]
+
+def test():
+    uf = UnionFind()
+    for i in range(6):
+        uf.make_set(i)
+    assert uf.components == 6
+    uf.union(0, 1); uf.union(2, 3); uf.union(0, 2)
+    assert uf.connected(0, 3)
+    assert not uf.connected(0, 4)
+    assert uf.size(0) == 4
+    assert uf.components == 3
+    print("  union_find2: ALL TESTS PASSED")
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "test": test()
+    else: print("Union-Find disjoint set")

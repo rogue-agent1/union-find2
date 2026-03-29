@@ -1,13 +1,10 @@
-# union_find2
+# union-find2
 
-Union-Find with path compression and union by rank
+Single-file Python CLI. Zero dependencies.
 
 ## Usage
 
 ```bash
-python3 union_find2.py --help
+python3 union_find2.py
+python3 union_find2.py test
 ```
-
-## License
-
-MIT
